@@ -177,7 +177,7 @@ def main_table():
         body = [body[0].replace("\\textbf{", "{"), "\\midrule"] + body[1:]
     head = HEADER.replace("{l" + "c" * 8 + "}", "{l" + "c" * 9 + "}").replace(" & \\\\\n\\cmidrule", " & & \\\\\n\\cmidrule").replace("Pooled\\\\", "Pooled & AVA-AVD\\\\")
     t = ["\\begin{table}[!tbph]\n\\centering",
-         "\\caption{Main results. DER (\\%) on the seven test sets, pooled over them, and on the unseen AVA-AVD set; best value per column in bold. $^{\\dagger}$External streaming baseline, not fine-tuned.}\\label{tab:main}",
+         "\\caption{Main results. DER (\\%) on the seven test sets, pooled over them, and on unseen AVA-AVD; best value per column in bold; $^{\\dagger}$not fine-tuned.}\\label{tab:main}",
          "\\small\\setlength{\\tabcolsep}{4pt}", head] + body + ["\\bottomrule\n\\end{tabular}\n\\end{table}"]
     write("main", "\n".join(t))
     for lab, ms, *_ in rows:
@@ -247,7 +247,7 @@ def stats_table():
             break
         holm.add(k)
     lines = ["\\begin{table}[!tbph]\n\\centering",
-             "\\caption{Paired bootstrap tests. Difference of the pooled DER (B $-$ A, points). $^{*}$: $p<0.05$; $^{**}$: $p<0.001$; bold: significant after Holm--Bonferroni correction. Many, few: MSDWild; Meet.: meeting sets; AVA: AVA-AVD.}\\label{tab:stats}",
+             "\\caption{Paired bootstrap tests. Difference of the pooled DER (B $-$ A, points); $^{*}$: $p<0.05$; $^{**}$: $p<0.001$; bold: significant after Holm--Bonferroni correction.}\\label{tab:stats}",
              "\\small\\setlength{\\tabcolsep}{3pt}",
              "\\begin{tabular}{lccccc}\n\\toprule",
              "B vs.\\ A & Pooled & many & few & Meet. & AVA\\\\\n\\midrule"]
@@ -263,7 +263,7 @@ def stats_table():
             v = f"${r['delta']:+.2f}$".replace("-0.00", "0.00").replace("+0.00", "0.00")
             cells.append((f"$\\mathbf{{{v[1:-1]}}}$" if (lab, gname) in holm else v) + star)
         lines.append(lab + " & " + " & ".join(cells) + "\\\\")
-    lines.append("\\bottomrule\n\\end{tabular}\n\\end{table}")
+    lines.append("\\bottomrule\n\\end{tabular}\n\\par\\smallskip{\\footnotesize Many, few: MSDWild; Meet.: five meeting sets; AVA: AVA-AVD.\\par}\n\\end{table}")
     write("stats", "\n".join(lines))
     for k, r in res.items():
         if r:

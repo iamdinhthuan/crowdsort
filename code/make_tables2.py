@@ -71,7 +71,7 @@ def write(name, text):
 
 def sources_table(rows):
     lines = ["\\begin{table}[!tbph]\n\\centering",
-             "\\caption{Comparison of synthetic training data. DER (\\%) of systems that differ only in how the synthetic sessions are built. Meetings, Pooled: five meeting sets and all seven test sets; $\\Delta$: difference from FT-clips; $^{*}$: significant decrease ($p<0.05$).}\\label{tab:sources}",
+             "\\caption{Comparison of synthetic training data. DER (\\%) by synthetic source; $\\Delta$: difference from FT-clips; $^{*}$: significant decrease ($p<0.05$).}\\label{tab:sources}",
              "\\small\\setlength{\\tabcolsep}{2pt}",
              "\\adjustbox{max width=\\textwidth}{\\begin{tabular}{lclccccccc}\n\\toprule",
              "Synthetic data & Seeds & Source & MSDWild many & $\\Delta$ & MSDWild few & Meetings & Pooled & AVA-AVD & $\\Delta$\\\\\n\\midrule"]
@@ -92,7 +92,7 @@ def external_table(rows):
     corp = [c for c in corp if have(["base"], [c[0]])]
     ncol = 4 * len(corp)
     lines = ["\\begin{table*}[!tbph]\n\\centering",
-             "\\caption{Results on held-out corpora. DER (\\%) on AVA-AVD and on NOTSOFAR-1 with forced-alignment (FA) and word-timing (Words) references. $\\Delta$: difference from N3D; $^{*}$/$^{\\#}$: significant decrease/increase ($p<0.05$); +N: NOTSOFAR-1 training data added to fine-tuning.}\\label{tab:external}",
+             "\\caption{Results on held-out corpora. DER (\\%) on AVA-AVD and NOTSOFAR-1; $\\Delta$: difference from N3D; $^{*}$/$^{\\#}$: significant decrease/increase ($p<0.05$).}\\label{tab:external}",
              "\\small\\setlength{\\tabcolsep}{2pt}",
              "\\adjustbox{max width=\\textwidth}{\\begin{tabular*}{\\textwidth}{@{\\extracolsep{\\fill}}l" + "c" * ncol + "}\n\\toprule",
              " & " + " & ".join(f"\\multicolumn{{4}}{{c}}{{{n}}}" for _, n in corp) + "\\\\",
@@ -111,7 +111,7 @@ def external_table(rows):
         if cells[0] == "--":
             continue
         lines.append(lab + " & " + " & ".join(cells) + "\\\\")
-    lines.append("\\bottomrule\n\\end{tabular*}}\n\\end{table*}")
+    lines.append("\\bottomrule\n\\end{tabular*}}\n\\par\\smallskip{\\footnotesize FA, Words: forced-alignment and word-timing references; +N: NOTSOFAR-1 training data added to fine-tuning.\\par}\n\\end{table*}")
     text = "\n".join(lines)
     os.makedirs(OUT, exist_ok=True)
     open(f"{OUT}/external.tex", "w").write(text + "\n")
