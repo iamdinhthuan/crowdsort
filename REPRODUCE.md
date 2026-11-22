@@ -1,4 +1,4 @@
-# CrowdSort: many-speaker conversation synthesis for streaming Sortformer diarization
+# CrowdSort: synthesis of crowded conversations for streaming Sortformer diarization
 
 Code, data recipes and results of the paper in `paper/tex/main.tex`.
 
