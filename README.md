@@ -3,7 +3,7 @@
 Code, data lists and per-recording results for the paper
 
 > D. T. Nguyen, L. P. Nguyen, V. H. Nguyen, M. R. Elara and A. V. Le. *CrowdSort: Synthesis of crowded conversations for streaming Sortformer diarization in the wild.*
-> Manuscript in preparation for submission to Computer Speech & Language (not yet published).
+> Manuscript in preparation for submission to Speech Communication (not yet published).
 
 CrowdSort fine-tunes the released streaming diarization model
 [Nemotron 3 Diarization](https://huggingface.co/nvidia/Nemotron-3-Diarization) (N3D) with crowded sessions built
