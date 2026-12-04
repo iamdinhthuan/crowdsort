@@ -59,9 +59,10 @@ def dcell(ref, models, sets, p="1.04"):
 
 def write(name, text):
     os.makedirs(OUT, exist_ok=True)
-    if name == "sources":
+    if name in ("sources", "operators"):
         text = text.replace("\\begin{table}", "\\begin{table*}").replace("\\end{table}", "\\end{table*}")
         text = text.replace("\\begin{tabular}{lclccccccc}", "\\begin{tabular*}{\\textwidth}{@{\\extracolsep{\\fill}}lclccccccc}")
+        text = text.replace("\\begin{tabular}{lcccccccc}", "\\begin{tabular*}{\\textwidth}{@{\\extracolsep{\\fill}}lcccccccc}")
         text = text.replace("\\end{tabular}", "\\end{tabular*}")
     else:
         text = text.replace("max width=\\textwidth", "max width=\\columnwidth")
@@ -71,7 +72,7 @@ def write(name, text):
 
 def sources_table(rows):
     lines = ["\\begin{table}[!tbph]\n\\centering",
-             "\\caption{Comparison of synthetic training data. DER (\\%) by synthetic source; $\\Delta$: difference from FT-clips; $^{*}$: significant decrease ($p<0.05$).}\\label{tab:sources}",
+             "\\caption{Comparison with simulated training data. DER (\\%) by synthetic source; $\\Delta$: difference from FT-clips; $^{*}$: significant decrease ($p<0.05$).}\\label{tab:sources}",
              "\\small\\setlength{\\tabcolsep}{2pt}",
              "\\adjustbox{max width=\\textwidth}{\\begin{tabular}{lclccccccc}\n\\toprule",
              "Synthetic data & Seeds & Source & MSDWild many & $\\Delta$ & MSDWild few & Meetings & Pooled & AVA-AVD & $\\Delta$\\\\\n\\midrule"]
@@ -84,6 +85,27 @@ def sources_table(rows):
                      f"{dcell(FTC, models, ['avaavd_test'])}\\\\")
     lines.append("\\bottomrule\n\\end{tabular}}\n\\end{table}")
     write("sources", "\n".join(lines))
+
+
+def operators_table(rows):
+    """Ablation of the components: each operator alone, both, boundary masking, and controls."""
+    lines = ["\\begin{table}[!tbph]\n\\centering",
+             "\\caption{Ablation of the components of \\sysname{}. DER (\\%); $\\Delta$: difference from FT-clips; $^{*}$: significant decrease ($p<0.05$).}\\label{tab:operators}",
+             "\\small\\setlength{\\tabcolsep}{2pt}",
+             "\\adjustbox{max width=\\textwidth}{\\begin{tabular}{lcccccccc}\n\\toprule",
+             "Configuration & Seeds & MSDWild many & $\\Delta$ & MSDWild few & Meetings & Pooled & AVA-AVD & $\\Delta$\\\\\n\\midrule"]
+    for lab, models in rows:
+        if lab == "MIDRULE":
+            lines.append("\\midrule")
+            continue
+        ms = have(models, TEST)
+        if not ms:
+            continue
+        lines.append(f"{lab} & {len(ms)} & {cell(ms, ['msdwild_many'])} & {dcell(FTC, ms, ['msdwild_many'])} & "
+                     f"{cell(ms, ['msdwild_few'])} & {cell(ms, MEET)} & {cell(ms, TEST)} & {cell(models, ['avaavd_test'])} & "
+                     f"{dcell(FTC, models, ['avaavd_test'])}\\\\")
+    lines.append("\\bottomrule\n\\end{tabular}}\n\\end{table}")
+    write("operators", "\n".join(lines))
 
 
 def external_table(rows):
@@ -124,13 +146,18 @@ if __name__ == "__main__":
         ("SimConv-MSD", "MSDWild", SCM),
         ("SimConv-MSD-M", "MSDWild", ["c3_simconvm_s1", "c3_simconvm_s2", "c3_simconvm_s3"]),
         ("FastMSS", "LibriSpeech", FMS),
-        ("Arrival operator (\\sysname{}-C)", "MSDWild", CSC),
-        ("Return operator (\\sysname{}-I)", "MSDWild", ["c3_inter", "c3_inter_s2", "c3_inter_s3"]),
-        ("Both operators (\\sysname{})", "MSDWild", ["c3_ci_s1", "c3_ci_s2", "c3_ci_s3"]),
-        ("\\quad + boundary masking (\\sysname{}-P)", "MSDWild", ["c3_cip_s1", "c3_cip_s2", "c3_cip_s3"]),
-        ("Arrival operator, 2386 distinct sessions", "MSDWild", ["c3_concatu_s1"]),
-        ("Arrival operator, 2386 sessions, 25\\% share", "MSDWild", ["c3_concat25_s1"]),
-        ("Both operators, 4--8 speakers per session", "MSDWild", ["c3_ck3_s1", "c3_ck3_s2", "c3_ck3_s3"]),
+        ("Real units, both operators (\\sysname{})", "MSDWild", ["c3_ci_s1", "c3_ci_s2", "c3_ci_s3"]),
+    ])
+    operators_table([
+        ("None (FT-clips)", FTC),
+        ("Arrival operator only (\\sysname{}-C)", CSC),
+        ("Return operator only (\\sysname{}-I)", ["c3_inter", "c3_inter_s2", "c3_inter_s3"]),
+        ("Both operators (\\sysname{})", ["c3_ci_s1", "c3_ci_s2", "c3_ci_s3"]),
+        ("Both operators + boundary masking (\\sysname{}-P)", ["c3_cip_s1", "c3_cip_s2", "c3_cip_s3"]),
+        ("MIDRULE", []),
+        ("Arrival operator, 2386 distinct sessions", ["c3_concatu_s1"]),
+        ("Arrival operator, 2386 sessions, 25\\% share", ["c3_concat25_s1"]),
+        ("Both operators, 4--8 speakers per session", ["c3_ck3_s1", "c3_ck3_s2", "c3_ck3_s3"]),
     ])
     external_table([
         ("N3D", ["base"]), ("FT-meet", FTM), ("FT-clips", FTC), ("SimConv-MSD", SCM),
