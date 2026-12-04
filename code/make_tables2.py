@@ -114,7 +114,7 @@ def external_table(rows):
     corp = [c for c in corp if have(["base"], [c[0]])]
     ncol = 4 * len(corp)
     lines = ["\\begin{table*}[!tbph]\n\\centering",
-             "\\caption{Results on held-out corpora. DER (\\%) on AVA-AVD and NOTSOFAR-1; $\\Delta$: difference from N3D; $^{*}$/$^{\\#}$: significant decrease/increase ($p<0.05$).}\\label{tab:external}",
+             "\\caption{Results on Independent evaluation datasets. DER (\\%) on AVA-AVD and NOTSOFAR-1; $\\Delta$: difference from N3D; $^{*}$/$^{\\#}$: significant decrease/increase ($p<0.05$).}\\label{tab:external}",
              "\\small\\setlength{\\tabcolsep}{2pt}",
              "\\adjustbox{max width=\\textwidth}{\\begin{tabular*}{\\textwidth}{@{\\extracolsep{\\fill}}l" + "c" * ncol + "}\n\\toprule",
              " & " + " & ".join(f"\\multicolumn{{4}}{{c}}{{{n}}}" for _, n in corp) + "\\\\",
